@@ -13,3 +13,7 @@ ah-mcp.exe~
 
 # Go build artifacts
 /vendor/
+
+# Local Go workspace (e.g. a local appie-go checkout); never commit
+go.work
+go.work.sum
