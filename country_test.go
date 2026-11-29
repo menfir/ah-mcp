@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestLoadCountry(t *testing.T) {
 	defer func() { ah = sites["NL"] }()
@@ -15,3 +18,13 @@ func TestLoadCountry(t *testing.T) {
 	}
 }
 
+func TestTrimToFirstPeriod(t *testing.T) {
+	in := `{"periods":[{"bonusStartDate":"2026-11-23"},{"bonusStartDate":"2026-11-30"}],"x":1}`
+	out, err := trimToFirstPeriod([]byte(in))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := string(out); !strings.Contains(got, "2026-11-23") || strings.Contains(got, "2026-11-30") || !strings.Contains(got, `"x":1`) {
+		t.Fatalf("trimToFirstPeriod = %s", got)
+	}
+}

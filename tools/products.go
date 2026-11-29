@@ -157,6 +157,10 @@ func registerGetBonusGroupProducts(s *server.MCPServer, deps Deps) {
 		}
 
 		products, err := c.GetBonusGroupProducts(ctx, segmentID)
+		if err == nil && len(products) == 0 {
+			// AH's group query returns nothing on ah.be; find the group in the bonus search.
+			products, err = bonusGroupFromSearch(ctx, c, segmentID)
+		}
 		if err != nil {
 			return errResult(fmt.Sprintf("Failed to get bonus group products for %s: %v", segmentID, err)), nil
 		}
