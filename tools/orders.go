@@ -796,8 +796,9 @@ func registerReopenOrder(s *server.MCPServer, deps Deps) {
 		mcp.WithDescription(
 			"Unlock a submitted AH delivery order so its items can be changed. "+
 				"The order becomes the active order again (REOPENED state). "+
-				"IMPORTANT: You MUST call ah_revert_order when done, even if editing fails — "+
-				"otherwise the order stays unlocked and interferes with new orders. "+
+				"WARNING: there is no submit step yet. ah_revert_order puts the order back as it was "+
+				"and DISCARDS edits made after reopening (verified 2026-11-29), so changes made here do not stick. "+
+				"Always call ah_revert_order afterwards so the order does not stay unlocked. "+
 				"Only works before the order's closing time; returns an error if too late. "+
 				"Get order_id from ah_get_order_history (check modifiable=true first).",
 		),
@@ -827,7 +828,7 @@ func registerReopenOrder(s *server.MCPServer, deps Deps) {
 			return errResult(fmt.Sprintf("Failed to reopen order %d: %v", orderID, err)), nil
 		}
 		return mcp.NewToolResultText(fmt.Sprintf(
-			"Order %d is now unlocked (REOPENED). Use ah_update_order_items to make changes, then call ah_revert_order when done.",
+			"Order %d is now unlocked (REOPENED). Use ah_update_order_items to make changes, then call ah_revert_order (note: revert discards these edits; there is no submit yet).",
 			orderID,
 		)), nil
 	})
@@ -912,7 +913,7 @@ func registerUpdateOrderItems(s *server.MCPServer, deps Deps) {
 			}
 		}
 		return mcp.NewToolResultText(fmt.Sprintf(
-			"Order updated: %d item(s) added/changed, %d item(s) removed. Call ah_revert_order to resubmit.",
+			"Order updated: %d item(s) added/changed, %d item(s) removed. Note: ah_revert_order discards these edits; there is no submit step yet.",
 			added, removed,
 		)), nil
 	})
@@ -922,10 +923,11 @@ func registerUpdateOrderItems(s *server.MCPServer, deps Deps) {
 
 func registerRevertOrder(s *server.MCPServer, deps Deps) {
 	tool := mcp.NewTool("ah_revert_order",
-		mcp.WithTitleAnnotation("Albert Heijn: Resubmit Order"),
+		mcp.WithTitleAnnotation("Albert Heijn: Revert Reopened Order"),
 		mcp.WithDescription(
-			"Resubmit a reopened AH delivery order back to its scheduled/submitted state. "+
-				"ALWAYS call this after ah_reopen_order, whether editing succeeded or failed. "+
+			"Put a reopened AH delivery order back in its submitted state, AS IT WAS before reopening: "+
+				"edits made after ah_reopen_order are discarded (verified 2026-11-29). "+
+				"Always call this after ah_reopen_order so the order does not stay unlocked. "+
 				"Clears the active order state on the client so the shopping cart works normally again.",
 		),
 		mcp.WithString("order_id",
@@ -954,7 +956,7 @@ func registerRevertOrder(s *server.MCPServer, deps Deps) {
 			return errResult(fmt.Sprintf("Failed to revert order %d: %v", orderID, err)), nil
 		}
 		return mcp.NewToolResultText(fmt.Sprintf(
-			"Order %d has been resubmitted. Your delivery is back on schedule.",
+			"Order %d is back in its submitted state, without the edits made after reopening. Your delivery is on schedule.",
 			orderID,
 		)), nil
 	})

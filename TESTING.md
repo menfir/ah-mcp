@@ -329,10 +329,10 @@ Note:   Scans both open and closed fulfillments; returns empty if no order histo
 
 ### 8.5 Edit a submitted order ⚠️ UNCONFIRMED
 ```
-⚠️ UNCONFIRMED: The API calls succeed (reopen → add → revert) but changes did not
-   appear on the AH website or in ah_get_order_details during testing. This may only
-   work on orders in CONFIRMED state (not UNCONFIRMED). Needs further investigation.
-   Do NOT rely on this for real order modifications until confirmed.
+⚠️ BROKEN (confirmed 2026-11-29, AH BE, CONFIRMED order): reopen → update works and the
+   change is visible while the order is REOPENED, but ah_revert_order (orderRevert) puts the
+   order back AS IT WAS and discards the edits. A real submit step (probably a checkout
+   mutation) is not implemented yet. Do NOT rely on this for real order modifications.
 
 Prereq: An order from 8.1 where modifiable=true and state=CONFIRMED
 
@@ -349,7 +349,7 @@ Expect: "Order updated: 1 item(s) added/changed, 0 item(s) removed."
 Step C — Revert (ALWAYS required, even if editing failed):
 Prompt: "Resubmit order <order_id>"
 Tool:   ah_revert_order  order_id=<id>
-Expect: "Order <id> has been resubmitted. Your delivery is back on schedule."
+Expect: "Order <id> is back in its submitted state, without the edits made after reopening."
 ```
 
 ---
@@ -407,7 +407,7 @@ Expect: URL → browser login → "Login successful! Connected as <Name>."
 | Shopping list | ah_check_shopping_list_item | ⚠️ broken (listItemId=0) |
 | Cart | ah_get_cart, ah_get_cart_summary, ah_update_cart_item, ah_remove_from_cart, ah_clear_cart | ✅ |
 | Order history | ah_get_order_history, ah_get_past_orders, ah_get_order_details, ah_get_frequent_items | ✅ |
-| Order editing | ah_reopen_order, ah_update_order_items, ah_revert_order | ⚠️ unconfirmed |
+| Order editing | ah_reopen_order, ah_update_order_items, ah_revert_order | ❌ edits discarded on revert |
 | Receipts | ah_get_receipts, ah_get_receipt_details | ✅ |
 
 **Total: 28 tools**
