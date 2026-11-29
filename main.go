@@ -60,6 +60,10 @@ func main() {
 	}
 
 	// Resolve config from environment.
+	if err := loadCountry(); err != nil {
+		fmt.Fprintf(os.Stderr, "[Albert Heijn MCP] %v\n", err)
+		os.Exit(1)
+	}
 	callbackHost := envOr("AH_CALLBACK_HOST", defaultCallbackHost)
 	callbackPort := envIntOr("AH_CALLBACK_PORT", defaultCallbackPort)
 	mcpPort := envIntOr("AH_MCP_PORT", defaultMCPPort)

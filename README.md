@@ -83,6 +83,7 @@ Requires Go 1.23+.
 
 | Variable | Default | Description |
 |---|---|---|
+| `AH_COUNTRY` | `NL` | Albert Heijn country: `NL` (ah.nl) or `BE` (ah.be). Changes the API and login host and the assortment. Tokens are per country: log in again after switching. |
 | `AH_CALLBACK_HOST` | `http://localhost:9876` | Base URL for the OAuth proxy. Users open this URL in their browser during login. Override to your server's public URL for remote deployments. |
 | `AH_CALLBACK_PORT` | `9876` | Port the temporary OAuth reverse-proxy server listens on. |
 | `AH_MCP_PORT` | `3000` | Port for the MCP HTTP server (`--transport sse` or `--transport streamable-http`). |
