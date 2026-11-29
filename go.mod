@@ -18,3 +18,5 @@ require (
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace github.com/gwillem/appie-go => github.com/menfir/appie-go v0.0.13-0.20261129214247-63cbbf060272

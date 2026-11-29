@@ -28,6 +28,9 @@ func appieVersion() string {
 	}
 	for _, dep := range info.Deps {
 		if dep.Path == "github.com/gwillem/appie-go" {
+			if r := dep.Replace; r != nil {
+				return r.Path + " " + r.Version // e.g. a fork via replace in go.mod
+			}
 			return dep.Version
 		}
 	}

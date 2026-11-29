@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"net/http"
 	"sync"
 
 	appie "github.com/gwillem/appie-go"
@@ -29,10 +28,7 @@ func GetClient() (*appie.Client, error) {
 // Call this after a successful OAuth login to pick up newly saved tokens.
 func ReloadClient() (*appie.Client, error) {
 	path := TokensPath()
-	c, err := appie.NewWithConfig(path,
-		appie.WithSite(ah.code),
-		appie.WithHTTPClient(&http.Client{Transport: currentBonusWeekOnly{http.DefaultTransport}}),
-	)
+	c, err := appie.NewWithConfig(path, appie.WithSite(ah.code))
 	if err != nil {
 		return nil, fmt.Errorf("create appie client: %w", err)
 	}
